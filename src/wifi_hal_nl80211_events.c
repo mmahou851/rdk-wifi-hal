@@ -711,6 +711,7 @@ static void nl80211_connect_event(wifi_interface_info_t *interface, struct nlatt
 
     backhaul = &interface->u.sta.backhaul;
 
+    wifi_hal_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
     wifi_hal_dbg_print("%s:%d:bssid:%s frequency:%d ssid:%s\n", __func__, __LINE__,
         to_mac_str(backhaul->bssid, bssid_str), backhaul->freq, backhaul->ssid);
     radio = get_radio_by_rdk_index(interface->vap_info.radio_index);
@@ -722,6 +723,7 @@ static void nl80211_connect_event(wifi_interface_info_t *interface, struct nlatt
 
     if (tb[NL80211_ATTR_STATUS_CODE] == NULL) {
         wifi_hal_error_print("%s:%d: status code attribute absent\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return;
     } else {
         memcpy((unsigned char *)&status, nla_data(tb[NL80211_ATTR_STATUS_CODE]), nla_len(tb[NL80211_ATTR_STATUS_CODE]));
@@ -730,11 +732,13 @@ static void nl80211_connect_event(wifi_interface_info_t *interface, struct nlatt
     if (status != WLAN_STATUS_SUCCESS) {
         wifi_hal_error_print("%s:%d: status code %d unsuccessful, returning\n", __func__, __LINE__, status);
         send_sta_connection_status_to_cb(backhaul->bssid, interface->vap_info.vap_index, wifi_connection_status_ap_not_found);
+        wifi_hal_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return;    
     }
 
     if (tb[NL80211_ATTR_MAC] == NULL) {
         wifi_hal_error_print("%s:%d: mac attribute absent\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return;
     } else {
         memcpy(mac, nla_data(tb[NL80211_ATTR_MAC]), nla_len(tb[NL80211_ATTR_MAC]));
@@ -746,6 +750,7 @@ static void nl80211_connect_event(wifi_interface_info_t *interface, struct nlatt
     if (ieee80211_freq_to_channel_ext(backhaul->freq,0,0,(unsigned char*)&radio_param->operatingClass,
         (unsigned char*)&radio_param->channel) == NUM_HOSTAPD_MODES) {
         wifi_hal_error_print("%s:%d Failed to get op class for freq : %d\n", __func__, __LINE__, backhaul->freq);
+        wifi_hal_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return;
     }
 
@@ -831,6 +836,7 @@ static void nl80211_connect_event(wifi_interface_info_t *interface, struct nlatt
 #if defined(CONFIG_WIFI_EMULATOR) || defined(BANANA_PI_PORT)
     wpa_supplicant_cancel_auth_timeout(&interface->wpa_s);
 #endif
+    wifi_hal_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 }
 
 static void nl80211_disconnect_event(wifi_interface_info_t *interface, struct nlattr **tb)
