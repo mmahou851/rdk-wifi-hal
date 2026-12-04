@@ -1026,6 +1026,8 @@ get_config_frame_wrapped_data(unsigned char *ptr, unsigned int attrib_len, wifi_
     wifi_tlv_t *tlv;
     int decrypted_len;
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
+
     switch(instance->digestlen) {
         case SHA256_DIGEST_LENGTH:
             siv_init(&ctx, instance->ke, SIV_256);
@@ -1038,27 +1040,32 @@ get_config_frame_wrapped_data(unsigned char *ptr, unsigned int attrib_len, wifi_
             break;
         default:
             printf("%s:%d Unknown digest length\n", __func__, __LINE__);
+            wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
             return -1;
     }
 
     if ((tlv = get_tlv(ptr, wifi_dpp_attrib_id_wrapped_data, attrib_len)) == NULL) {
         printf("%s:%d: Could not find attribute in buffer\n", __func__, __LINE__);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return -1;
     }
 
     if (tlv->length < AES_BLOCK_SIZE || (tlv->length - AES_BLOCK_SIZE) > len) {
 		wifi_dpp_dbg_print("%s:%d invalid wrapped_data length=%u\n", __func__, __LINE__, (unsigned int)tlv->length);
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return -1;
     }
 
     decrypted_len = siv_decrypt(&ctx, &tlv->value[AES_BLOCK_SIZE], plain, tlv->length - AES_BLOCK_SIZE, tlv->value, 0);
 	if (decrypted_len < 0) {
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return -1;
 	}
 
     printf("%s:%d: Decrypted length:%d\n", __func__, __LINE__, decrypted_len);
 
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
     return tlv->length - AES_BLOCK_SIZE;
 }
 
@@ -1069,6 +1076,8 @@ get_auth_frame_wrapped_data(wifi_dppPublicActionFrameBody_t *frame, unsigned int
     wifi_tlv_t *tlv;
     unsigned int non_wrapped_len;;
 	int decrypted_len;
+
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
 
     switch(instance->digestlen) {
         case SHA256_DIGEST_LENGTH:
@@ -1082,11 +1091,13 @@ get_auth_frame_wrapped_data(wifi_dppPublicActionFrameBody_t *frame, unsigned int
             break;
         default:
             printf("%s:%d Unknown digest length\n", __func__, __LINE__);
+            wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
             return -1;
     }
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_wrapped_data, attrib_len)) == NULL) {
         printf("%s:%d: Could not find attribute in buffer\n", __func__, __LINE__);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return -1;
     }
     printf("%s:%d: Key:\n", __func__, __LINE__);
@@ -1101,6 +1112,7 @@ get_auth_frame_wrapped_data(wifi_dppPublicActionFrameBody_t *frame, unsigned int
     if ((tlv->length < AES_BLOCK_SIZE) || ((tlv->length - AES_BLOCK_SIZE) > len)) {
         printf("%s:%d: Invalid wrapped data length:%u output capacity:%u\n",
             __func__, __LINE__, (unsigned int)tlv->length, len);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return -1;
     }
 
@@ -1112,6 +1124,7 @@ get_auth_frame_wrapped_data(wifi_dppPublicActionFrameBody_t *frame, unsigned int
     printf("%s:%d: Decrypted length:%d\n", __func__, __LINE__, decrypted_len);
 
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
     return (decrypted_len == -1) ? -1:tlv->length - AES_BLOCK_SIZE;
 }
 
@@ -2193,7 +2206,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
 	wifi_dpp_configuration_object_t *obj = &dpp_ctx->config;
     int i=0;
 
-    wifi_dpp_dbg_print("%s:%d: Enter\n", __func__, __LINE__);
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
 
     recfg = (wifi_dpp_reconfig_instance_t *)obj->reconfigCtx;
 
@@ -2201,6 +2214,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     instance = (wifi_dpp_instance_t *)data->instance;
 
     if ((instance == NULL) || (instance->x == NULL) || (instance->y == NULL)) {
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2210,9 +2224,11 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     attrib_len = len - sizeof(wifi_dppPublicActionFrameBody_t);
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_transaction_id, attrib_len)) == NULL) {
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
     } else if(tlv->length != sizeof(tran_id)) {
         wifi_dpp_dbg_print("%s:%d invalid transaction id len=%u\n",__func__, __LINE__, (unsigned int)tlv->length);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     } else {
         memcpy(&tran_id, (unsigned char *)tlv->value, tlv->length);
@@ -2224,14 +2240,17 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             }
             if(i == 0){
                 wifi_dpp_dbg_print("%s:%d: transaction id mismatch %d\n", __func__, __LINE__,tran_id);
+                wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
                 return RETURN_ERR;
             }
     	}
     }
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_proto_version, attrib_len)) == NULL) {
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
     } else if (tlv->length != sizeof(dpp_ctx->enrollee_version)) {
         wifi_dpp_dbg_print("%s:%d invalid protocol version length=%u\n", __func__, __LINE__, (unsigned int)tlv->length);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     } else {
         memcpy((unsigned char *)&dpp_ctx->enrollee_version, (unsigned char *)tlv->value, tlv->length);
@@ -2239,11 +2258,13 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     }
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_connector, attrib_len)) == NULL) {
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
     }
 
     if (tlv->length >= sizeof(connector)) {
         wifi_dpp_dbg_print("%s:%d invalid connector length=%u\n", __func__, __LINE__, (unsigned int)tlv->length);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2252,11 +2273,13 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
 	
 	if (dpp_build_point_from_connector_string(dpp_ctx, connector) == NULL) {
 		wifi_dpp_dbg_print("%s:%d invalid connector\n", __func__, __LINE__);
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
 	}
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_responder_protocol_key, attrib_len)) == NULL) {
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2278,6 +2301,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         instance->x, instance->y, instance->bnctx) == 0) {
         wifi_dpp_dbg_print("%s:%d: Failed to set coordinates\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2285,6 +2309,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             instance->bnctx) == 0) {
         wifi_dpp_dbg_print("%s:%d: Point is not on curve\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     wifi_dpp_dbg_print("%s:%d: Computing key\n", __func__, __LINE__);
@@ -2299,12 +2324,14 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
 	if (priv_bn == NULL) {
         printf("%s:%d: Failed to get priv key big number\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 	}
     wifi_dpp_dbg_print("%s:%d: EC point added\n", __func__, __LINE__);
 
 	if (EC_POINT_mul(instance->group, instance->M, NULL, instance->N, priv_bn, instance->bnctx) == 0) {
     	printf("%s:%d unable to get x, y of the curve\n", __func__, __LINE__);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2314,6 +2341,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((decrypted_len = get_auth_frame_wrapped_data(frame, attrib_len, instance, primary, 512, true)) == -1) {
         wifi_dpp_dbg_print("%s:%d: Failed to decrypt wrapped data\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2322,6 +2350,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_responder_nonce, decrypted_len)) == NULL) {
         wifi_dpp_dbg_print("%s:%d: Failed to get responder nonce\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2329,6 +2358,7 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         wifi_dpp_dbg_print("%s:%d responder nonce length mismatch %u/%u\n", __func__, __LINE__,
             (unsigned int)tlv->length, (unsigned int)instance->noncelen);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2347,17 +2377,21 @@ wifi_dppProcessReconfigAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_initiator_nonce, decrypted_len)) == NULL) {
         wifi_dpp_dbg_print("%s:%d: Failed to get initiator nonce nonce\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     } else if (tlv->length > sizeof(instance->initiator_nonce)) {
         wifi_dpp_dbg_print("%s:%d: initiator nonce length invalid\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     } else if (memcmp(tlv->value, instance->initiator_nonce, tlv->length) != 0) {
         wifi_dpp_dbg_print("%s:%d: initiator nonce mismatch\n", __func__, __LINE__);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
     return RETURN_OK;
 }
 
@@ -2410,6 +2444,8 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
     data = &dpp_ctx->session_data;
     instance = (wifi_dpp_instance_t *)data->instance;
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
+
     frame = (wifi_dppPublicActionFrameBody_t*)dpp_ctx->received_frame.frame;
     len = dpp_ctx->received_frame.length;
 
@@ -2451,6 +2487,7 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
         default:
             printf("%s:%d: Failed to get secondary wrapped data\n", __func__, __LINE__);
             dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+            wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
             return RETURN_ERR;
     }
 
@@ -2463,6 +2500,7 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
     attrib_len = len - sizeof(wifi_dppPublicActionFrameBody_t);
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_wrapped_data, attrib_len)) == NULL) {
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
     }
 
@@ -2482,6 +2520,7 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
         default:
             printf("%s:%d: Failed to get secondary wrapped data\n", __func__, __LINE__);
             dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+            wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
             return RETURN_ERR;
     }
 
@@ -2489,12 +2528,14 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
         wifi_dpp_dbg_print("%s:%d invalid wrapped_data length=%u output capacity=%u\n", 
             __func__, __LINE__, (unsigned int)tlv->length, (unsigned int)sizeof(plain));
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 	if ((decrypted_len = siv_decrypt(&ctx, &tlv->value[AES_BLOCK_SIZE], plain, tlv->length - AES_BLOCK_SIZE, 
 							tlv->value, 1, frame, sizeof(wifi_dppPublicActionFrameBody_t))) < 0) {
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
         printf("%s:%d: Failed to decrypt wrapped data\n", __func__, __LINE__);
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
 	}
 
@@ -2502,20 +2543,24 @@ wifi_dppProcessConfigResult(wifi_device_dpp_context_t *dpp_ctx)
 
     if ((tlv = get_tlv(plain, wifi_dpp_attrib_id_status, len)) == NULL) {
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
     } else if (tlv->length != sizeof(status)) {
         wifi_dpp_dbg_print("%s:%d invalid status length=%u\n",__func__, __LINE__, (unsigned int)tlv->length);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 	memcpy(&status, tlv->value, tlv->length);
 	if (status != 0) {
         dpp_ctx->enrollee_status = RESPONDER_STATUS_CONFIGURATION_FAILURE;
+		wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 		return RETURN_ERR;
 	}
         
 	dpp_ctx->enrollee_status = RESPONDER_STATUS_OK;
 
+	wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 	return RETURN_OK;
 }
 
@@ -2536,11 +2581,13 @@ wifi_dppProcessConfigRequest(wifi_device_dpp_context_t *ctx)
 	attrib = ctx->received_frame.frame;
 	len = ctx->received_frame.length;
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
     printf("%s:%d:Enter\n", __func__, __LINE__);
     
     if ((decrypted_len = get_config_frame_wrapped_data(attrib, len, instance, buff, 1024)) == -1) {
         printf("%s:%d: Failed to decrypt wrapped data\n", __func__, __LINE__);
 		ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2549,6 +2596,7 @@ wifi_dppProcessConfigRequest(wifi_device_dpp_context_t *ctx)
     tlv = get_tlv((unsigned char*)tlv, wifi_dpp_attrib_id_enrollee_nonce, decrypted_len);
     if (tlv == NULL) {
 		ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2556,6 +2604,7 @@ wifi_dppProcessConfigRequest(wifi_device_dpp_context_t *ctx)
         wifi_dpp_dbg_print("%s:%d enrollee nonce length mismatch %u/%u\n", __func__, __LINE__,
             (unsigned int)tlv->length, (unsigned int)instance->noncelen);
         ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2565,6 +2614,7 @@ wifi_dppProcessConfigRequest(wifi_device_dpp_context_t *ctx)
    
 	ctx->enrollee_status = RESPONDER_STATUS_OK; 
 
+	wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
 	return RETURN_OK;
 }
 
@@ -2592,7 +2642,10 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     data = &dpp_ctx->session_data;
 	instance = (wifi_dpp_instance_t *)data->instance;
 
+    wifi_dpp_dbg_print("%s:%d: [manish] Enter\n", __func__, __LINE__);
+
     if ((instance == NULL) || (instance->x == NULL) || (instance->y == NULL)) {
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2605,6 +2658,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         printf("%s:%d dpp_ctx->enrollee_version = %d\n", __func__, __LINE__, dpp_ctx->enrollee_version);
     } else if (tlv->length != sizeof(dpp_ctx->enrollee_version)) {
         printf("%s:%d invalid protocol version length=%u\n", __func__, __LINE__, (unsigned int)tlv->length);
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     } else {
         memcpy((unsigned char *)&dpp_ctx->enrollee_version, (unsigned char *)tlv->value, tlv->length);
@@ -2616,22 +2670,26 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         if (tlv->length != sizeof(status)) {
             printf("%s:%d invalid status length=%u\n", __func__, __LINE__, (unsigned int)tlv->length);
             dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+            wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
             return RETURN_ERR;
         }
         status = *tlv->value;
     } else {
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if (status != WIFI_STATUS_OK) {
         // return authentication failure for now
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_responder_boot_hash, attrib_len)) == NULL) {
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 
     }
@@ -2641,6 +2699,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             strlen(data->u.config_data.rPubKey))) < 0) {
         printf("%s:%d Failed to decode base 64 initiator public key\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2653,6 +2712,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if (compute_key_hash(responder_boot_key, keyhash) < 1) {
         printf("%s:%d Computing responder bootstrap key hash failed\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2660,11 +2720,13 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if (memcmp(tlv->value, keyhash, tlv->length) != 0) {
         printf("%s:%d: Comparing Responder boot hash with recived hash failed\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if ((tlv = get_tlv(frame->attrib, wifi_dpp_attrib_id_responder_protocol_key, attrib_len)) == NULL) {
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2685,6 +2747,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         instance->x, instance->y, instance->bnctx) == 0) {
         printf("%s:%d: Failed to set coordinates\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2692,6 +2755,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             instance->bnctx) == 0) {
         printf("%s:%d: Point is not on curve\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2699,6 +2763,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if (pi == NULL) {
         printf("%s:%d Could not get initiator protocol private point\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2707,6 +2772,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             instance->responder_proto_pt, pi, instance->bnctx) == 0) {
         printf("%s:%d: Multiply error\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 
     }
@@ -2715,6 +2781,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             instance->n, NULL, instance->bnctx) == 0) {
         printf("%s:%d: Coordinates get failure\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     printf("Point N:\n");
@@ -2723,24 +2790,28 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if (compute_intermediate_key(instance, false) != 0) {
         printf("%s:%d failed to generate key\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if ((decrypted_len = get_auth_frame_wrapped_data(frame, attrib_len, instance, primary, 512, false)) == -1) {
         printf("%s:%d: Failed to decrypt wrapped data\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_responder_nonce, decrypted_len)) == NULL) {
         printf("%s:%d: Failed to get responder nonce\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     else if (tlv->length > sizeof(instance->responder_nonce)) {
         wifi_dpp_dbg_print("%s:%d: Invalid responder nonce length=%u\n",__func__, __LINE__, (unsigned int)tlv->length);
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     printf("Responder nonce: ");
@@ -2750,6 +2821,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_responder_cap, decrypted_len)) == NULL) {
         printf("%s:%d: Failed to get responder capabilitie\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     printf("Responder capabilities: ");
@@ -2758,6 +2830,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_initiator_nonce, decrypted_len)) == NULL) {
         printf("%s:%d: Failed to get initiator nonce nonce\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2775,6 +2848,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(primary, wifi_dpp_attrib_id_wrapped_data, decrypted_len)) == NULL) {
         printf("%s:%d: Failed to get secondary wrapped data\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 
     }
@@ -2795,12 +2869,14 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
         default:
             printf("%s:%d: Failed to get secondary wrapped data\n", __func__, __LINE__);
 			dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        	wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         	return RETURN_ERR;
     }
     if (tlv->length < AES_BLOCK_SIZE || (tlv->length - AES_BLOCK_SIZE) > sizeof(secondary)) {
         wifi_dpp_dbg_print("%s:%d invalid wrapped_data length=%u output capacity=%u\n", 
             __func__, __LINE__, (unsigned int)tlv->length, (unsigned int)sizeof(secondary));
         dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2808,6 +2884,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
             tlv->length - AES_BLOCK_SIZE, tlv->value, 0) < 1) {
         printf("%s:%d: Failed to get secondary wrapped data\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 
     }
@@ -2815,6 +2892,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if ((tlv = get_tlv(secondary, wifi_dpp_attrib_id_responder_auth_tag, tlv->length - AES_BLOCK_SIZE)) == NULL) {
         printf("%s:%d: Failed to get responder tag from secondary wrapped data\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -2824,6 +2902,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     if (create_auth_tags(instance, data->u.config_data.iPubKey, data->u.config_data.rPubKey) == RETURN_ERR) {
         printf("%s:%d: Failed to get create auth tags\n", __func__, __LINE__);
 		dpp_ctx->enrollee_status = RESPONDER_STATUS_AUTH_FAILURE;
+        wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
         return RETURN_ERR;
 
     }
@@ -2833,6 +2912,7 @@ INT wifi_dppProcessAuthResponse(wifi_device_dpp_context_t *dpp_ctx)
     data->channel = channel_to_frequency(channel);
 
 	dpp_ctx->enrollee_status = RESPONDER_STATUS_OK;
+    wifi_dpp_dbg_print("%s:%d: [manish] Exit\n", __func__, __LINE__);
     return RETURN_OK;
 }
 
