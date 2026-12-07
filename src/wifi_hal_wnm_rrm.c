@@ -216,8 +216,11 @@ static int handle_rx_bss_trans_mgmt_query(wifi_interface_info_t *interface,
     struct hostapd_data *hapd = &interface->u.ap.hapd;
     int ap_index = interface->vap_info.vap_index;
 
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
+
      if (!is_valid_ap_index(ap_index)) {
         wifi_hal_error_print("%s:%d: invalid ap_index=%d\n", __func__, __LINE__, ap_index);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return ret;
     }
 #ifdef CONFIG_USE_HOSTAP_BTM_PATCH
@@ -391,6 +394,7 @@ exit:
 
     free(query);
     free(request);
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return ret;
 }
 
@@ -423,13 +427,18 @@ static int handle_rx_bss_trans_mgmt_resp(wifi_interface_info_t *interface,
     struct hostapd_data *hapd = &interface->u.ap.hapd;
     int ap_index = interface->vap_info.vap_index;
 
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
+
     if (!is_valid_ap_index(ap_index)) {
         wifi_hal_error_print("%s:%d invalid ap_index=%d\n", __func__, __LINE__, ap_index);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return ret;
     }
 
-    if (NULL == callbacks->btm_callback[ap_index].response_callback)
+    if (NULL == callbacks->btm_callback[ap_index].response_callback) {
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return WIFI_HAL_SUCCESS;
+    }
 
     pthread_mutex_lock(&g_wifi_hal.hapd_lock);
     mutex_locked = true;
@@ -520,6 +529,7 @@ exit:
         pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
     }
     free(resp);
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return ret;
 }
 

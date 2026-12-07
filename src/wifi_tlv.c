@@ -25,12 +25,15 @@
 #include <stdbool.h>
 #include <inttypes.h>
 #include "wifi_hal_rdk.h"
+#include "wifi_hal_priv.h"
 
 wifi_tlv_t *get_tlv(unsigned char *buff, unsigned short attrib, unsigned short len)
 {
     unsigned int total_len = 0;
     bool found = false;
     wifi_tlv_t *tlv = (wifi_tlv_t *)buff;
+
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
 
     while (total_len < len) {
         unsigned int remaining = len - total_len;
@@ -51,6 +54,7 @@ wifi_tlv_t *get_tlv(unsigned char *buff, unsigned short attrib, unsigned short l
         tlv = (wifi_tlv_t *)((unsigned char *)tlv + 2*sizeof(unsigned short) + tlv->length);
     }
 
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return (found == true) ? tlv : NULL;
 }
 

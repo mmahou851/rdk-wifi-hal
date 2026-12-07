@@ -79,9 +79,10 @@ INT wifi_hal_getRadioChannelStats(INT radioIndex,
                                   wifi_channelStats_t *input_output_channelStats_array,
                                   INT array_size)
 {
-    wifi_hal_dbg_print("%s:%d: Enter. Array size %d\n", __func__, __LINE__, array_size);
+    wifi_hal_dbg_print("%s:%d: Enter manish. Array size %d\n", __func__, __LINE__, array_size);
 
     if (array_size <= 0) {
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     
@@ -90,6 +91,7 @@ INT wifi_hal_getRadioChannelStats(INT radioIndex,
         array_size = HAL_IPC_RADIO_CHANNELS_MAX;
     }
 
+    wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
     return wifi_getRadioChannelStats(radioIndex, input_output_channelStats_array, array_size);
 }
 
@@ -398,7 +400,7 @@ INT wifi_hal_getAssociationReqIEs(  UINT apIndex,
                                     UINT *req_ies_len)
 {
 
-    wifi_hal_dbg_print("%s:%d: Enter.\n", __func__, __LINE__);
+    wifi_hal_dbg_print("%s:%d: Enter manish.\n", __func__, __LINE__);
 
     wifi_interface_info_t *interface = NULL;
     struct sta_info *station = NULL;
@@ -406,6 +408,7 @@ INT wifi_hal_getAssociationReqIEs(  UINT apIndex,
     interface = get_interface_by_vap_index(apIndex);
     if(!interface) {
       wifi_hal_error_print("%s:%d:interface for ap index:%d not found\n", __func__, __LINE__, apIndex);
+      wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
       return RETURN_ERR;
     }
     pthread_mutex_lock(&g_wifi_hal.hapd_lock);
@@ -414,18 +417,21 @@ INT wifi_hal_getAssociationReqIEs(  UINT apIndex,
     if (station == NULL) {
         pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
         wifi_hal_error_print("%s:%d station not found\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     
     if (req_ies_size < station->assoc_req_len) {
       wifi_hal_error_print("%s:%d: req_ies_size %u is too small (should be at least %zu)\n", __func__, __LINE__, req_ies_size, station->assoc_req_len);
       pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
+      wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
       return RETURN_ERR;
     }
 
     memcpy(req_ies, station->assoc_req, station->assoc_req_len);
     *req_ies_len = station->assoc_req_len;
     pthread_mutex_unlock(&g_wifi_hal.hapd_lock);
+    wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
     return 0;
 }
 
@@ -542,15 +548,17 @@ struct ovs_radioname_cloudradioname_map cloud_radio_map[] = {
 //--------------------------------------------------------------------------------------------------
 INT wifi_hal_getRadioIfName(INT radioIndex, CHAR *output_string)
 {
-    wifi_hal_dbg_print("%s:%d: Enter.\n", __func__, __LINE__);
+    wifi_hal_dbg_print("%s:%d: Enter manish.\n", __func__, __LINE__);
 
     if (radioIndex < 0 || radioIndex > g_wifi_hal.num_radios) {
         wifi_hal_dbg_print("%s:%d: radio index %d out of range.\n", __func__, __LINE__, radioIndex);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return -1;
     }
 
     if (!output_string){
         wifi_hal_error_print("%s:%d: NULL pointer string passed.\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return -1;
     }
 
@@ -560,9 +568,11 @@ INT wifi_hal_getRadioIfName(INT radioIndex, CHAR *output_string)
     if (snprintf(output_string, HAL_IPC_MAX_STRING_LEN, "%s",
             cloud_radio_map[radioIndex].cloudradioname) >= HAL_IPC_MAX_STRING_LEN) {
         wifi_hal_error_print("%s:%d: output_string truncated\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return -1;
     }
 
+    wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
     return 0;
 }
 

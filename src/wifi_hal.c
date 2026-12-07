@@ -1245,19 +1245,24 @@ INT wifi_hal_findNetworks(INT ap_index, wifi_channel_t *channel, wifi_bss_info_t
     wifi_bss_info_t *bss_info;
     u8 chan;
 
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
+
     if (!channel || !bss_array || !num_bss) {
         wifi_hal_error_print("%s:%d:invalid parameters\n", __func__, __LINE__);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     if ((interface = get_interface_by_vap_index(ap_index)) == NULL) {
         wifi_hal_error_print("%s:%d:interface for ap index:%d not found\n", __func__, __LINE__, ap_index);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
     vap = &interface->vap_info;
     if (vap->vap_mode != wifi_vap_mode_sta) {
         wifi_hal_error_print("%s:%d:interface for vap index:%d not found\n", __func__, __LINE__, vap->vap_index);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
 
@@ -1282,6 +1287,7 @@ INT wifi_hal_findNetworks(INT ap_index, wifi_channel_t *channel, wifi_bss_info_t
         wifi_hal_error_print("%s:%d:memory allocation error\n", __func__, __LINE__);
         *bss_array = NULL;
         *num_bss = 0;
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     *bss_array = bss_info;
@@ -1311,6 +1317,7 @@ INT wifi_hal_findNetworks(INT ap_index, wifi_channel_t *channel, wifi_bss_info_t
     *num_bss = write_index;
     pthread_mutex_unlock(&interface->scan_info_mutex);
 
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return RETURN_OK;
 }
 

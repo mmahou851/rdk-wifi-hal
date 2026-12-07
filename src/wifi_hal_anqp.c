@@ -183,6 +183,7 @@ int enablePassPointSettings(int ap_index, BOOL passpoint_enable, BOOL downstream
 void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsigned char token, unsigned char *attrib, unsigned int len)
 {
     char macStr[MAC_STR_LEN];
+    wifi_anqp_dbg_print(1, "%s:%d: Enter manish\n", __func__, __LINE__);
     memset(macStr,0,sizeof(macStr));
     if(sta){
         snprintf(macStr, MAC_STR_LEN, "%02hhx:%02hhx:%02hhx:%02hhx:%02hhx:%02hhx",
@@ -195,11 +196,13 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
 
     if((ap_index < 0)){
         wifi_anqp_dbg_print(1, "%s:%d: Invalid AP Index: %d \n", __func__,__LINE__,ap_index);
+        wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
         return;
     }
 
     if((len <= 0) || (attrib == NULL)){
         wifi_anqp_dbg_print(1, "%s:%d: Invalid Attributes in Request. Return \n", __func__,__LINE__);
+        wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
         return;
     }
 
@@ -214,12 +217,14 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
         {
             wifi_anqp_dbg_print(1, "%s:%d: Error: Interworking is disabled on AP: %d. \n", __func__,__LINE__,ap_index+1);
             wifi_anqp_dbg_print(1, "Not processing gas query from STA: %s \n",macStr);
+            wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
             return;
         }
     }
     else
     {
         wifi_anqp_dbg_print(1, "%s:%d: Error: Interworking enabled flag could not be retreived for AP: %d. Not processing any gas queries \n", __func__, __LINE__,ap_index+1);
+        wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
         return;
     }
 #else
@@ -232,6 +237,7 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
 
     if ( !(vap->u.bss_info.interworking.interworking.interworkingEnabled) || !(vap->u.bss_info.interworking.passpoint.enable)) {
         wifi_anqp_dbg_print(1, "%s:%d: ONEWIFI passpoint is disabled  for ap_index=%d\n", __func__, __LINE__,ap_index);
+        wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
         return;
     }
     else {
@@ -240,6 +246,7 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
 #endif
 #else
     wifi_anqp_dbg_print(1, "%s:%d: FEATURE NOT SUPPORTED \n", __func__, __LINE__);
+    wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
     return;
 #endif
 
@@ -380,6 +387,7 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
         if(head == NULL)
         {
             wifi_anqp_dbg_print(1, "%s:%d: Invalid Query List; Return\n", __func__,__LINE__);
+            wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
             return;
         }
     
@@ -395,6 +403,7 @@ void callback_anqp_gas_init_frame_received(int ap_index, mac_address_t sta, unsi
             __func__, __LINE__, !!callbacks,
             (callbacks ? !!callbacks->anqp_req_callback : 0));
     }
+    wifi_anqp_dbg_print(1, "%s:%d: Exit manish\n", __func__, __LINE__);
 }
 
 INT wifi_anqp_request_callback_register(wifi_anqp_request_callback_t anqpReqCallback)

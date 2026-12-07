@@ -954,14 +954,18 @@ static void *rdk_hal_server_func(void *arg)
 
     unsigned char *ptr;
 
+    wifi_hal_dbg_print("%s:%d: Enter manish.\n", __func__, __LINE__);
+
     if (((p_ipc_node->type != hal_ipc_node_type_notification_server) ||
             (p_ipc_node->type != hal_ipc_node_type_sync_call_server)) == false) {
         wifi_hal_error_print("%s:%d: Invalid node type: %d\n", __func__, __LINE__, p_ipc_node->type);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
     if ((p_ipc_node->srv_sock = socket(AF_UNIX, SOCK_STREAM, 0)) == -1) {
         wifi_hal_error_print("%s:%d:server socket create failed err: %d\n", __func__, __LINE__, errno);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
@@ -973,24 +977,28 @@ static void *rdk_hal_server_func(void *arg)
     if (bind(p_ipc_node->srv_sock, (struct sockaddr *)&p_ipc_node->srv_sockaddr, len) == -1) {
         wifi_hal_error_print("%s:%d:server socket bind failed err: %d\n", __func__, __LINE__, errno);
         close(p_ipc_node->srv_sock);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
     if ((setsockopt(p_ipc_node->srv_sock, SOL_SOCKET, SO_RCVBUF, &max_size ,sizeof(int))) < 0) {
         wifi_hal_error_print("%s:%d:server socket size set failed err: %d\n", __func__, __LINE__, errno);
         close(p_ipc_node->srv_sock);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
     if ((setsockopt(p_ipc_node->srv_sock, SOL_SOCKET, SO_SNDBUF, &max_size ,sizeof(int))) < 0) {
         wifi_hal_error_print("%s:%d:server socket size set failed err: %d\n", __func__, __LINE__, errno);
         close(p_ipc_node->srv_sock);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
     if (listen(p_ipc_node->srv_sock, 32) == -1) {
         wifi_hal_error_print("%s:%d:server socket listen failed err: %d\n", __func__, __LINE__, errno);
         close(p_ipc_node->srv_sock);
+        wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
         return NULL;
     }
 
@@ -1181,7 +1189,7 @@ static void *rdk_hal_server_func(void *arg)
 
     close(p_ipc_node->srv_sock);
 
-    wifi_hal_dbg_print("%s:%d: Exit.\n", __func__, __LINE__);
+    wifi_hal_dbg_print("%s:%d: Exit manish.\n", __func__, __LINE__);
 
     return NULL;
 }

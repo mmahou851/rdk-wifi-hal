@@ -50,15 +50,19 @@ int sync_hostapd_freq_param(unsigned int apIndex)
     int freq;
     char country[8] = { 0 };
 
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
+
     interface = get_interface_by_vap_index(apIndex);
     if (interface == NULL) {
         wifi_hal_error_print("%s:%d: interface for ap index:%u not found\n", __func__, __LINE__, apIndex);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     vap = &interface->vap_info;
     radio = get_radio_by_rdk_index(vap->radio_index);
     if (radio == NULL) {
         wifi_hal_error_print("%s:%d radio is NULL for apIndex=%u\n", __func__, __LINE__, apIndex);
+        wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
         return RETURN_ERR;
     }
     radio_param = &radio->oper_param;
@@ -72,6 +76,7 @@ int sync_hostapd_freq_param(unsigned int apIndex)
     } else {
         wifi_hal_dbg_print("%s:%d: ap index:%u existing freq:%d curr freq:%d\n", __func__, __LINE__, apIndex, interface->u.ap.hapd.iface->freq, freq);
     }
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return RETURN_OK;
 }
 
@@ -102,7 +107,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
     wifi_steering_clientConfig_t *config;
     UINT req_ies_size_out = 0;
 
-    wifi_hal_dbg_print("%s:%d Enter: executing %s api in server\n", __func__, __LINE__, desc->name);
+    wifi_hal_dbg_print("%s:%d Enter manish: executing %s api in server\n", __func__, __LINE__, desc->name);
 
     int client_data_len = desc->len;
     unsigned char *client_scratch_buf = desc->scratch_buf;
@@ -309,6 +314,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
                 desc->len = sizeof(hal_ipc_processor_desc_t);
                 cleanup_desc_scratch_buf(desc);
                 cleanup_client_data(&client_scratch_buf, client_data_len);
+                wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
                 return 0;
             }
             if (!output_array_size) {
@@ -317,6 +323,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
                 cleanup_desc_scratch_buf(desc);
                 cleanup_client_data(&client_scratch_buf, client_data_len);
                 free(neighbor_ap_array);
+                wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
                 return 0;
             }
 
@@ -421,6 +428,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
                 cleanup_desc_scratch_buf(desc);
                 cleanup_client_data(&client_scratch_buf, client_data_len);
                 desc->len = sizeof(hal_ipc_processor_desc_t);
+                wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
                 return 0;
             }
 
@@ -618,6 +626,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
                 cleanup_desc_scratch_buf(desc);
                 free(associated_dev_array);
                 cleanup_client_data(&client_scratch_buf, client_data_len);
+                wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
                 return 0;
             }
 
@@ -770,6 +779,7 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
                 cleanup_client_data(&client_scratch_buf, client_data_len);
                 free(assoc_dev_tx_stats_array);
                 desc->len = sizeof(hal_ipc_processor_desc_t);
+                wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
                 return 0;
             }
 
@@ -1154,10 +1164,12 @@ int ipc_server_output(struct hal_ipc_processor_desc *desc,
             break;
     }
 
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return 0;
 
 error_happened:
     cleanup_client_data(&client_scratch_buf, client_data_len);
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return -1;
 }
 

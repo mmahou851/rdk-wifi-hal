@@ -349,6 +349,8 @@ int validate_radius_vap_security_param(wifi_vap_security_t *security, char *msg,
 {
     int ret = RETURN_OK;
 
+    wifi_hal_dbg_print("%s:%d: Enter manish\n", __func__, __LINE__);
+
     if ((strlen(security->u.radius.ip) == 0) || (security->u.radius.port == 0) ||
         (strlen(security->u.radius.key) == 0)) {
         ret = RETURN_ERR;
@@ -361,6 +363,7 @@ int validate_radius_vap_security_param(wifi_vap_security_t *security, char *msg,
         snprintf(msg + strlen(msg), len - strlen(msg), " Failed to validate vap security params radius s_ip:%s s_port:%d\n",
                                 security->u.radius.s_ip, security->u.radius.s_port);
     }
+    wifi_hal_dbg_print("%s:%d: Exit manish\n", __func__, __LINE__);
     return ret;
 }
 
